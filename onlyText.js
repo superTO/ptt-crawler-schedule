@@ -1,4 +1,4 @@
-import ptt_crawler from '@waynechang65/ptt-crawler/lib/ptt_crawler.js';
+import { PttCrawler } from '@waynechang65/ptt-crawler';
 import { searchOption } from './data.js';
 import { FilterOption, TransformToObject } from './function.js';
 
@@ -6,39 +6,64 @@ main();
 
 async function main() {
 	// *** Initialize ***
-	await ptt_crawler.initialize({ headless: "new" , args: ['--disable-setuid-sandbox', '--no-sandbox']});
+	const pttCrawler = new PttCrawler({
+		headless: true,
+		args: ['--disable-setuid-sandbox', '--no-sandbox'],
+	});
 
 	let content = '';
 	// split content
 	let contentArray = [];
-	for (let item of searchOption) {
-		const ptt = await ptt_crawler.getResults({
-			board: item.boardName,
-			pages: item.pages,
-			skipPBs: true,
+
+	try {
+		await pttCrawler.init({
+			concurrency: 1,
 		});
 
-		// filter data
-		const filteredData = FilterOption(TransformToObject(ptt), item.option)
-		// generate log content
-		content += filteredData.length > 0 ? `<${item.lineTitle}>\n` : ``;
-		for (let item of filteredData) {
-			// LINE MESSAGE Length must be between 0 and 5000
-			if (content.length < 4500) {
-				content += item.approval + ' 推 - ' + '日期:' + item.date + ' - ' + item.title + ' - ' + item.author + ' - ' + item.url + '\n';
-			} else {
-				contentArray.push(content)
-				content = item.approval + ' 推 - ' + '日期:' + item.date + ' - ' + item.title + ' - ' + item.author + ' - ' + item.url + '\n';
+		for (let item of searchOption) {
+			try {
+				const ptt = await pttCrawler.crawl({
+					board: item.boardName,
+					pages: item.pages,
+					skipPBs: true,
+				});
+
+				// filter data
+				const filteredData = FilterOption(TransformToObject(ptt), item.option);
+				// generate log content
+				content += filteredData.length > 0 ? `<${item.lineTitle}>\n` : ``;
+				for (let post of filteredData) {
+					// LINE MESSAGE Length must be between 0 and 5000
+					if (content.length < 4500) {
+						content += post.approval + ' 推 - ' + '日期:' + post.date + ' - ' + post.title + ' - ' + post.author + ' - ' + post.url + '\n';
+					} else {
+						contentArray.push(content);
+						content = post.approval + ' 推 - ' + '日期:' + post.date + ' - ' + post.title + ' - ' + post.author + ' - ' + post.url + '\n';
+					}
+				}
+			} catch (error) {
+				console.error(`Crawl board "${item.boardName}" failed:`, error);
 			}
 		}
+		if (content.length > 0) {
+			contentArray.push(content);
+		}
+	} catch (error) {
+		console.error('Crawler error:', error);
+		process.exitCode = 1;
+		return;
+	} finally {
+		// *** Close ***
+		await pttCrawler.close();
 	}
-	contentArray.push(content)
 
-	// *** Close      ***
-	await ptt_crawler.close();
+	if (contentArray.length === 0) {
+		console.log('no message');
+		return;
+	}
 
-    for (let message of contentArray) {
-		console.log(message)
-		if(contentArray[contentArray.length - 1] === message) return;
+	for (let message of contentArray) {
+		console.log(message);
+		if (contentArray[contentArray.length - 1] === message) return;
 	}
 }

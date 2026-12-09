@@ -13,7 +13,7 @@ export const searchOption = [
 		lineTitle: '股板大神發文啦!',
 		pages: 3,
 		option : {
-			authors: ['f204137', 'yinglinga', 'zesonpso', 'book1999', 'onekoni', 'leo15824', 'Crypto', 'mrp']
+			authors: ['f204137', 'yinglinga', 'zesonpso', 'book1999', 'onekoni', 'leo15824', 'Crypto', 'mrp', 'MrChen']
 		}
 	},
 	{
@@ -64,8 +64,7 @@ export const searchOption = [
 		lineTitle: 'MD禁卡表',
 		pages: 1,
 		option : {
-			title_Includes: '[M.D.] 新限制',
-			// 文章日期最多距離執行日期多久
+			title_Includes: ['[M.D.]', '新限制'],
 			daysPriorToday: 3
 		}
 	}
