@@ -64,8 +64,7 @@ export const searchOption = [
 		lineTitle: 'MD禁卡表',
 		pages: 1,
 		option : {
-			title_Includes: '[M.D.] 新限制',
-			// 文章日期最多距離執行日期多久
+			title_Includes: ['[M.D.]', '新限制'],
 			daysPriorToday: 3
 		}
 	}
