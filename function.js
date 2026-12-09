@@ -100,22 +100,30 @@ export async function PushMessageAPI(token, userID, message) {
 	};
 
 	try {
-		await fetch(LINE_MESSAGING_API, {
-            method: 'POST',
-            headers: LINE_HEADER,
-				body: JSON.stringify({
-                "to": userID,
+		const response = await fetch(LINE_MESSAGING_API, {
+			method: 'POST',
+			headers: LINE_HEADER,
+			body: JSON.stringify({
+				"to": userID,
 				"messages": [
-                    {
+					{
 						"type": "text",
-                        "text": message
-                    }
-                ]
-            })
-        });
-    } catch (error) {
-        console.error('Error:', error);
-    }
+						"text": message
+					}
+				]
+			})
+		});
+
+		if (!response.ok) {
+			const errorBody = await response.text();
+			console.error(`LINE Messaging API error (${response.status}):`, errorBody);
+			return false;
+		}
+		return true;
+	} catch (error) {
+		console.error('Error:', error);
+		return false;
+	}
 }
 
 /**

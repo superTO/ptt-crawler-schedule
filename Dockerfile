@@ -11,8 +11,6 @@ ENV PUPPETEER_SKIP_DOWNLOAD=true
 # 現在 npm ci 只會安裝 "puppeteer" 這個套件庫，不會下載瀏覽器
 RUN npm ci --omit=dev
 
-COPY . .
-
 # --- 階段 2 ---
 FROM node:22.19.0-slim
 WORKDIR /usr/src/app
@@ -39,10 +37,8 @@ RUN apt-get update && apt-get install -y \
 # 從 "builder" 階段複製 "沒有" 瀏覽器的 node_modules
 COPY --from=builder /usr/src/app/node_modules ./node_modules
 
-# 從 "builder" 階段複製程式碼
-COPY --from=builder /usr/src/app/ ./
-
-EXPOSE 8080
+# 複製程式碼（.dockerignore 已排除 node_modules）
+COPY . .
 
 # ENTRYPOINT 是固定的執行程式
 ENTRYPOINT [ "node" ]

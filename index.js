@@ -49,6 +49,7 @@ async function main() {
 	let content = '';
 	// split content
 	let contentArray = [];
+	let failedBoards = 0;
 
 	try {
 		await pttCrawler.init({
@@ -77,6 +78,7 @@ async function main() {
 					}
 				}
 			} catch (error) {
+				failedBoards++;
 				console.error(`Crawl board "${item.boardName}" failed:`, error);
 			}
 		}
@@ -92,6 +94,12 @@ async function main() {
 		await pttCrawler.close();
 	}
 
+	if (searchOption.length > 0 && failedBoards === searchOption.length) {
+		console.error('All boards failed to crawl.');
+		process.exitCode = 1;
+		return;
+	}
+
 	// Line message api
 	if (contentArray.length === 0) {
 		console.log('no message');
@@ -103,7 +111,10 @@ async function main() {
 	}
 
 	for (let message of contentArray) {
-		await PushMessageAPI(channelAccessToken, userId, message);
+		const ok = await PushMessageAPI(channelAccessToken, userId, message);
+		if (!ok) {
+			process.exitCode = 1;
+		}
 		if (contentArray[contentArray.length - 1] === message) return;
 		await sleep(0.3);
 	}
